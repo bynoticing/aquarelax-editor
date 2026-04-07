@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaRelax Dolný Kubín — Editor príspevkov na sociálne siete</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0eeea;color:#1a1a1a;min-height:100vh;padding:24px}
+h1{font-size:18px;font-weight:600;margin-bottom:20px}
+.wrap{max-width:1300px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.pn{background:#fff;border:0.5px solid rgba(0,0,0,0.1);border-radius:12px;padding:14px 16px}
+.sl{font-size:10px;font-weight:600;letter-spacing:0.08em;color:#888;margin-bottom:10px;text-transform:uppercase}
+.fl{font-size:12px;color:#666;margin-bottom:4px}
+.row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.canvas-wrap{background:#e0ddd8;border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.canvas{position:relative;overflow:hidden;border-radius:10px;transform-origin:top left}
+button{padding:6px 14px;border-radius:20px;border:0.5px solid rgba(0,0,0,0.2);font-size:12px;cursor:pointer;background:#fff;color:#555;transition:all 0.15s;font-family:inherit}
+button:hover{background:#f0f0f0}
+button.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+input[type=text],textarea{width:100%;font-size:13px;padding:7px 10px;border:0.5px solid rgba(0,0,0,0.18);border-radius:8px;font-family:inherit;background:#fff;color:#1a1a1a;outline:none}
+input[type=text]:focus,textarea:focus{border-color:#1a1a1a}
+textarea{resize:none;height:44px}
+input[type=range]{width:100%;accent-color:#1a1a1a}
+input[type=file]{display:none}
+input[type=color]{width:28px;height:28px;border:none;background:none;cursor:pointer;padding:0;border-radius:4px}
+.pc-card{border-radius:10px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:border-color 0.15s}
+.pc-card.active{border-color:#1a1a1a}
+.ps{height:28px;display:flex}
+.pi{padding:6px 8px;background:#fff;border-top:0.5px solid rgba(0,0,0,0.08);font-size:11px;font-weight:500}
+.dr{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pal-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap}
+.upload-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:8px;border:0.5px solid rgba(0,0,0,0.18);font-size:12px;cursor:pointer;color:#555;background:#fff}
+.upload-btn:hover{background:#f5f5f5}
+.controls{flex:1;min-width:280px;display:flex;flex-direction:column;gap:10px;max-height:90vh;overflow-y:auto;padding-right:4px}
+.range-row{display:flex;align-items:center;gap:8px}
+.range-row span{font-size:12px;color:#666;min-width:64px}
+.range-row .val{min-width:36px;font-size:12px;color:#333}
+.ld{border:1.5px dashed rgba(0,0,0,0.15);border-radius:10px;padding:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.ld:hover{border-color:#888}
+.col-section{border:0.5px solid rgba(0,0,0,0.1);border-radius:8px;padding:10px;margin-bottom:8px}
+.col-label{font-size:11px;font-weight:500;color:#888;margin-bottom:6px}
+.vibe-btn{padding:5px 10px;border-radius:8px;border:0.5px solid rgba(0,0,0,0.15);font-size:12px;cursor:pointer;background:#fff;color:#555;white-space:nowrap}
+.vibe-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.field-block{background:#f8f7f5;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.cprow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:6px}
+.cpswatch{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;flex-shrink:0}
+.cpswatch.sel{border-color:#1a1a1a!important}
+.cpinput{width:80px;font-size:11px;padding:2px 6px;border-radius:6px;border:0.5px solid rgba(0,0,0,0.15);background:#fff;color:#1a1a1a;font-family:inherit}
+.seg-wrap{background:#f8f7f5;border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.seg-row{display:flex;gap:5px;align-items:center;margin-bottom:5px}
+.seg-clr{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;flex-shrink:0}
+.seg-clr.sel{border-color:#333!important}
+.del-btn{background:none;border:none;color:#aaa;cursor:pointer;font-size:16px;padding:0 2px;line-height:1}
+.add-btn{font-size:12px;padding:5px 12px;border-radius:8px;border:0.5px solid rgba(0,0,0,0.15);cursor:pointer;background:#f0f0f0;color:#555}
+.dl-main{width:100%;padding:12px;font-size:14px;font-weight:600;border-radius:10px;border:none;cursor:pointer;background:#1a1a1a;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+.dl-main:hover{background:#333}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+<h1>AquaRelax Dolný Kubín — Editor príspevkov na sociálne siete</h1>
+
+<div class="pn">
+  <div class="sl">Formát</div>
+  <div class="btn-row" id="fmts">
+    <button class="active" data-f="ig-portrait">IG portrét (4:5)</button>
+    <button data-f="ig-story">IG Story (9:16)</button>
+    <button data-f="fb-square">FB príspevok (1:1)</button>
+  </div>
+</div>
+
+<div class="pn">
+  <div class="sl">Farebná paleta</div>
+  <div class="pal-grid">
+    <div class="pc-card" data-c1="#111" data-c2="#fff" data-neutral="1" onclick="sP(this)"><div class="ps"><div style="flex:1;background:#111"></div><div style="flex:1;background:#333"></div><div style="flex:1;background:#fff"></div></div><div class="pi">Originál</div></div>
+    <div class="pc-card active" data-c1="#0d1a4a" data-c2="#1a9fd4" data-neutral="0" onclick="sP(this)"><div class="ps"><div style="flex:2;background:#0d1a4a"></div><div style="flex:1;background:#1a9fd4"></div></div><div class="pi">Logo modrá</div></div>
+    <div class="pc-card" data-c1="#1a0a4e" data-c2="#4a90d9" data-neutral="0" onclick="sP(this)"><div class="ps"><div style="flex:2;background:#1a0a4e"></div><div style="flex:1;background:#4a90d9"></div></div><div class="pi">Fialová noc</div></div>
+    <div class="pc-card" data-c1="#051428" data-c2="#1a9fd4" data-neutral="0" onclick="sP(this)"><div class="ps"><div style="flex:2;background:#051428"></div><div style="flex:1;background:#1a9fd4"></div></div><div class="pi">Hlboký oceán</div></div>
+    <div class="pc-card" data-c1="#0a2a3a" data-c2="#7dd4f0" data-neutral="0" onclick="sP(this)"><div class="ps"><div style="flex:2;background:#0a2a3a"></div><div style="flex:1;background:#7dd4f0"></div></div><div class="pi">Aqua svetlá</div></div>
+    <div class="pc-card" data-c1="#12102e" data-c2="#2d8bbf" data-neutral="0" onclick="sP(this)"><div class="ps"><div style="flex:2;background:#12102e"></div><div style="flex:1;background:#2d8bbf"></div></div><div class="pi">Prémiová</div></div>
+  </div>
+</div>
+
+<div class="row">
+<div class="canvas-wrap" id="cw">
+  <div style="position:relative" id="co">
+    <div class="canvas" id="cv">
+      <div id="cv-bg" style="position:absolute;inset:0"></div>
+      <div id="cv-ov" style="position:absolute;inset:0;opacity:0.55"></div>
+      <div id="cv-deco" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
+      <div id="cv-content" style="position:absolute;inset:0"></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="pn">
+    <div class="sl">Šablóna</div>
+    <div class="btn-row" id="tmpl">
+      <button class="active" data-t="announcement">Oznam</button>
+      <button data-t="hours">Hodiny</button>
+      <button data-t="promo">Promo</button>
+      <button data-t="holiday">Sviatok</button>
+      <button data-t="important">Dôležitý</button>
+      <button data-t="contest">Súťaž</button>
+      <button data-t="seasonal">Sezónne</button>
+      <button data-t="empty">Prázdny</button>
+    </div>
+  </div>
+
+  <!-- OZNAM -->
+  <div class="pn" id="p-announcement">
+    <div class="sl">Obsah</div>
+    <div class="field-block"><div class="fl">Nadpis</div><input id="ann-title" type="text" placeholder="Veľká Noc 2025"></div>
+    <div class="field-block"><div class="fl">Podnadpis</div><textarea id="ann-sub" placeholder="Tešíme sa na vás!"></textarea></div>
+  </div>
+
+  <!-- HODINY -->
+  <div class="pn" id="p-hours" style="display:none">
+    <div class="sl">Obsah</div>
+    <div class="field-block">
+      <div class="fl">Nadpis</div>
+      <input id="h-title" type="text" placeholder="Otváracie hodiny" value="Otváracie hodiny">
+      <div id="cp-h-title"></div>
+    </div>
+    <div class="field-block">
+      <div class="fl">Podnadpis</div>
+      <textarea id="h-sub" placeholder="Tešíme sa na vás!"></textarea>
+      <div id="cp-h-sub"></div>
+    </div>
+    <div class="sl" style="margin-top:8px">Režim</div>
+    <div class="btn-row" style="margin-bottom:10px">
+      <button class="active" data-m="single" onclick="setMode(this,'single')">Jeden zoznam</button>
+      <button data-m="multi" onclick="setMode(this,'multi')">Stĺpce (2–3)</button>
+    </div>
+    <div id="single-mode">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div class="dr"><input class="dl" type="text" placeholder="napr. Po – Pi"><input class="dh" type="text" placeholder="9:00 – 21:00"></div>
+        <div class="dr"><input class="dl" type="text" placeholder="napr. Sobota"><input class="dh" type="text" placeholder="8:00 – 22:00"></div>
+        <div class="dr"><input class="dl" type="text" placeholder="napr. Nedeľa"><input class="dh" type="text" placeholder="zatvorené"></div>
+        <div class="dr"><input class="dl" type="text" placeholder="voliteľné"><input class="dh" type="text"></div>
+        <div class="dr"><input class="dl" type="text" placeholder="voliteľné"><input class="dh" type="text"></div>
+        <div class="dr"><input class="dl" type="text" placeholder="voliteľné"><input class="dh" type="text"></div>
+        <div class="dr"><input class="dl" type="text" placeholder="voliteľné"><input class="dh" type="text"></div>
+      </div>
+    </div>
+    <div id="multi-mode" style="display:none">
+      <div class="btn-row" style="margin-bottom:8px">
+        <button class="active" data-cols="2" onclick="setCols(this,2)">2 stĺpce</button>
+        <button data-cols="3" onclick="setCols(this,3)">3 stĺpce</button>
+      </div>
+      <div id="cols-wrap"></div>
+    </div>
+  </div>
+
+  <!-- PROMO -->
+  <div class="pn" id="p-promo" style="display:none">
+    <div class="sl">Obsah</div>
+    <div class="field-block"><div class="fl">Názov akcie</div><input id="promo-label" type="text" placeholder="Špeciálna ponuka"><div id="cp-promo-label"></div></div>
+    <div class="field-block"><div class="fl">Nadpis</div><input id="promo-title" type="text" placeholder="Názov promo"><div id="cp-promo-title"></div></div>
+    <div class="field-block"><div class="fl">Podnadpis</div><textarea id="promo-sub" placeholder="Info..."></textarea><div id="cp-promo-sub"></div></div>
+    <div class="field-block"><div class="fl">Text na tlačidle</div><input id="promo-btn" type="text" placeholder="Rezervovať teraz"><div id="cp-promo-btn"></div></div>
+  </div>
+
+  <!-- SVIATOK -->
+  <div class="pn" id="p-holiday" style="display:none">
+    <div class="sl">Obsah</div>
+    <div class="field-block"><div class="fl">Nadpis</div><input id="hol-title" type="text" placeholder="Veľká Noc 2025"><div id="cp-hol-title"></div></div>
+    <div class="field-block"><div class="fl">Podnadpis</div><textarea id="hol-sub" placeholder="Tešíme sa na vás!"></textarea><div id="cp-hol-sub"></div></div>
+  </div>
+
+  <!-- DÔLEŽITÝ -->
+  <div class="pn" id="p-important" style="display:none">
+    <div class="sl">Nadpis oznamu</div>
+    <div class="field-block"><input id="imp-title" type="text" placeholder="OZNAM" value="OZNAM"><div id="cp-imp-title"></div></div>
+    <div class="sl" style="margin-top:4px">Riadky textu</div>
+    <div style="font-size:11px;color:#888;margin-bottom:8px">● biela &nbsp;<span style="color:#e53e3e">●</span> červená &nbsp;<span style="color:#38a169">●</span> zelená &nbsp;· alebo vlastná farba</div>
+    <div id="segments"></div>
+    <button class="add-btn" onclick="addSeg()">+ Pridať riadok</button>
+  </div>
+
+  <!-- SÚŤAŽ -->
+  <div class="pn" id="p-contest" style="display:none">
+    <div class="sl">Obsah</div>
+    <div class="field-block"><div class="fl">Nadpis súťaže</div><input id="con-title" type="text" placeholder="SÚŤAŽ" value="SÚŤAŽ"><div id="cp-con-title"></div></div>
+    <div class="field-block"><div class="fl">Výrazný podnadpis</div><textarea id="con-sub" placeholder="3x2 vstupy do Saunového Sveta!"></textarea><div id="cp-con-sub"></div></div>
+    <div class="sl">Podmienky</div>
+    <div id="conditions"></div>
+    <button class="add-btn" onclick="addCond()">+ Pridať podmienku</button>
+  </div>
+
+  <!-- SEZÓNNE -->
+  <div class="pn" id="p-seasonal" style="display:none">
+    <div class="sl">Vibe dizajnu</div>
+    <div class="btn-row" id="vibe-btns" style="margin-bottom:14px">
+      <button class="vibe-btn active" data-v="valentine">❤️ Valentín</button>
+      <button class="vibe-btn" data-v="winter">❄️ Zima</button>
+      <button class="vibe-btn" data-v="christmas">🎄 Vianoce</button>
+      <button class="vibe-btn" data-v="newyear">🎆 Nový rok</button>
+      <button class="vibe-btn" data-v="summer">☀️ Leto</button>
+      <button class="vibe-btn" data-v="autumn">🍂 Jeseň</button>
+      <button class="vibe-btn" data-v="spring">🌸 Jar</button>
+    </div>
+    <div class="sl">Obsah</div>
+    <div class="field-block"><div class="fl">Nadpis</div><input id="sea-title" type="text" placeholder="Valentínsky večer"><div id="cp-sea-title"></div></div>
+    <div class="field-block"><div class="fl">Podnadpis</div><textarea id="sea-sub" placeholder="Príďte si spolu oddýchnuť..."></textarea><div id="cp-sea-sub"></div></div>
+  </div>
+
+  <!-- FOTKA -->
+  <div class="pn">
+    <div class="sl">Fotka</div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <label class="upload-btn"><input type="file" id="iu" accept="image/*">📷 Nahrať fotku</label>
+      <span id="iname" style="font-size:12px;color:#aaa">žiadna</span>
+      <button id="img-remove" onclick="removeImg()" style="display:none;color:#c0392b;border-color:rgba(192,57,43,0.3)">× Vymazať</button>
+    </div>
+    <div id="img-controls" style="display:none;flex-direction:column;gap:8px;margin-top:10px">
+      <div class="range-row"><span>← → posun</span><input type="range" id="img-x" min="0" max="100" value="50" step="1"><span class="val" id="img-xv">50%</span></div>
+      <div class="range-row"><span>↑ ↓ posun</span><input type="range" id="img-y" min="0" max="100" value="50" step="1"><span class="val" id="img-yv">50%</span></div>
+      <div class="range-row"><span>🔍 zoom</span><input type="range" id="img-z" min="100" max="220" value="100" step="1"><span class="val" id="img-zv">100%</span></div>
+    </div>
+  </div>
+
+  <!-- LOGO -->
+  <div class="pn">
+    <div class="sl">Logo</div>
+    <label style="cursor:pointer;display:block">
+      <input type="file" id="lu" accept="image/*">
+      <div class="ld" id="ldrop">
+        <img id="lt" style="max-height:36px;max-width:120px;object-fit:contain;display:none">
+        <div id="lp">
+          <div style="font-size:24px">🖼</div>
+          <div style="font-size:12px;color:#aaa">Nahrať logo (PNG transparentné)</div>
+          <div style="font-size:11px;color:#ccc">Biele logo odporúčame</div>
+        </div>
+      </div>
+    </label>
+    <div id="lc" style="display:none;flex-direction:column;gap:8px;margin-top:10px">
+      <div class="range-row"><span>Veľkosť</span><input type="range" id="ls" min="60" max="400" value="160" step="1"><span class="val" id="lsv">160</span></div>
+      <div class="range-row"><span>Priehľadnosť</span><input type="range" id="lo" min="20" max="100" value="90" step="1"><span class="val" id="lov">90%</span></div>
+      <button onclick="removeLogo()" style="color:#c0392b;border-color:rgba(192,57,43,0.3);align-self:flex-start">Odstrániť logo</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">
+    <button class="dl-main" onclick="downloadGraphic('jpeg')" style="font-size:13px">
+      ⬇ JPEG
+    </button>
+    <button class="dl-main" onclick="downloadGraphic('png')" style="font-size:13px;background:#2d5a8e">
+      ⬇ PNG
+    </button>
+  </div>
+  <button onclick="openPreview()" style="width:100%;padding:10px;font-size:13px;font-weight:500;border-radius:10px;border:0.5px solid rgba(0,0,0,0.2);background:#fff;cursor:pointer">
+    🖼 Otvoriť náhľad v novom okne
+  </button>
+  <div style="font-size:11px;color:#aaa;text-align:center;margin-top:4px">JPEG — odporúčame pre IG a FB &nbsp;·&nbsp; PNG — pre transparentné pozadie</div>
+</div>
+</div>
+</div>
+
+<script>
+const FMT={'ig-portrait':{w:1080,h:1350,sc:0.44},'ig-story':{w:1080,h:1920,sc:0.30},'fb-square':{w:1080,h:1080,sc:0.44}};
+const S={fmt:'ig-portrait',tmpl:'announcement',c1:'#0d1a4a',c2:'#1a9fd4',neutral:false,
+  mode:'single',numCols:2,vibe:'valentine',imgSrc:null,logoSrc:null,logoSize:160,logoOpacity:90,
+  imgX:50,imgY:50,imgZ:100};
+const TC={};
+const SWATCHES=['#ffffff','rgba(255,255,255,0.7)','rgba(255,255,255,0.45)','rgba(255,255,255,0.28)','#1a9fd4','#7dd4f0','#4a90d9','#ffd700','#f39c12','#e67e22','#fc4444','#4cd964','#ff85c2','#b8e0f7','#ffd54f'];
+const COND_ICONS=['1','2','3','4','5','👍','👥','📤','❤️','💬','🔔','✅'];
+
+let segs=[{text:'Dňa 22.11. prebehne podujatie LIGA',color:'white',custom:null},{text:'Plavecký bazén bude',color:'white',custom:null},{text:'ZATVORENÝ',color:'red',custom:null},{text:'Saunový Svet ostáva',color:'white',custom:null},{text:'OTVORENÝ',color:'green',custom:null}];
+let conds=[{icon:'👍',text:'Daj LIKE na stránku AquaRelax Dolný Kubín'},{icon:'👥',text:'Označ osobu, s ktorou chceš ísť'},{icon:'📤',text:'Zdieľaj tento príspevok'}];
+
+function gv(id){const e=document.getElementById(id);return e?e.value:'';}
+function accent(){return S.neutral?'rgba(255,255,255,0.9)':S.c2;}
+function accentM(){return S.neutral?'rgba(255,255,255,0.5)':S.c2;}
+function sP(el){document.querySelectorAll('.pc-card').forEach(x=>x.classList.remove('active'));el.classList.add('active');S.c1=el.dataset.c1;S.c2=el.dataset.c2;S.neutral=el.dataset.neutral==='1';render();}
+
+function defaultColor(k){const d={'h-title':'#fff','h-sub':'rgba(255,255,255,0.4)','promo-label':'ACCENT','promo-title':'#fff','promo-sub':'rgba(255,255,255,0.7)','promo-btn':'AUTO','hol-title':'#fff','hol-sub':'rgba(255,255,255,0.65)','imp-title':'#fff','con-title':'ACCENT','con-sub':'#fff','sea-title':'#fff','sea-sub':'rgba(255,255,255,0.88)'};return d[k]||'#fff';}
+function resolveColor(k){if(TC[k])return TC[k];const d=defaultColor(k);if(d==='ACCENT')return accent();if(d==='AUTO')return S.neutral?'#fff':S.c2;return d;}
+
+function buildCP(key,cid){
+  const c=document.getElementById(cid);if(!c)return;
+  const row=document.createElement('div');row.className='cprow';row.dataset.key=key;
+  SWATCHES.forEach(col=>{
+    const sw=document.createElement('div');sw.className='cpswatch';sw.style.background=col;sw.style.borderColor='rgba(0,0,0,0.12)';sw.title=col;
+    sw.onclick=()=>{TC[key]=col;updateSel(row,col);render();};row.appendChild(sw);
+  });
+  const pick=document.createElement('input');pick.type='color';pick.value='#ffffff';pick.title='Vlastná';
+  pick.oninput=()=>{TC[key]=pick.value;updateSel(row,null);render();};row.appendChild(pick);
+  const hex=document.createElement('input');hex.type='text';hex.className='cpinput';hex.placeholder='#hex / rgba';hex.maxLength=25;
+  hex.oninput=()=>{if(hex.value.length>2){TC[key]=hex.value;updateSel(row,null);render();}};row.appendChild(hex);
+  const rst=document.createElement('span');rst.style.cssText='font-size:10px;color:#aaa;cursor:pointer;padding:2px 4px;white-space:nowrap';rst.textContent='reset';
+  rst.onclick=()=>{delete TC[key];updateSel(row,null);hex.value='';render();};row.appendChild(rst);
+  c.innerHTML='';c.appendChild(row);
+}
+function updateSel(row,ac){row.querySelectorAll('.cpswatch').forEach(sw=>sw.classList.toggle('sel',ac&&sw.style.background===ac));}
+function buildAllCPs(){[['h-title','cp-h-title'],['h-sub','cp-h-sub'],['promo-label','cp-promo-label'],['promo-title','cp-promo-title'],['promo-sub','cp-promo-sub'],['promo-btn','cp-promo-btn'],['hol-title','cp-hol-title'],['hol-sub','cp-hol-sub'],['imp-title','cp-imp-title'],['con-title','cp-con-title'],['con-sub','cp-con-sub'],['sea-title','cp-sea-title'],['sea-sub','cp-sea-sub']].forEach(([k,c])=>buildCP(k,c));}
+
+function segCol(seg){if(seg.custom)return seg.custom;if(seg.color==='red')return'#fc4444';if(seg.color==='green')return'#4cd964';return'#ffffff';}
+function renderSegs(){
+  const w=document.getElementById('segments');w.innerHTML='';
+  segs.forEach((seg,i)=>{
+    const wrap=document.createElement('div');wrap.className='seg-wrap';
+    const top=document.createElement('div');top.className='seg-row';
+    const clrs=[{c:'white',bg:'#fff',b:'#ccc'},{c:'red',bg:'#e53e3e',b:'#e53e3e'},{c:'green',bg:'#38a169',b:'#38a169'}];
+    top.innerHTML=clrs.map(x=>`<div class="seg-clr${seg.color===x.c&&!seg.custom?' sel':''}" style="background:${x.bg};border-color:${seg.color===x.c&&!seg.custom?'#333':x.b}" onclick="setSegC(${i},'${x.c}')"></div>`).join('')+`<input type="text" value="${seg.text.replace(/"/g,'&quot;')}" style="flex:1;font-size:12px;padding:5px 8px;border-radius:6px;border:0.5px solid rgba(0,0,0,0.15);background:#fff;color:#1a1a1a" placeholder="Text..."><button class="del-btn" onclick="delSeg(${i})">×</button>`;
+    top.querySelector('input').addEventListener('input',e=>{segs[i].text=e.target.value;render();});
+    wrap.appendChild(top);
+    const cpRow=document.createElement('div');cpRow.className='cprow';
+    SWATCHES.forEach(col=>{const sw=document.createElement('div');sw.className='cpswatch'+(seg.custom===col?' sel':'');sw.style.background=col;sw.style.borderColor='rgba(0,0,0,0.12)';sw.onclick=()=>{segs[i].custom=col;segs[i].color='custom';renderSegs();render();};cpRow.appendChild(sw);});
+    const pick=document.createElement('input');pick.type='color';pick.value='#ffffff';pick.oninput=()=>{segs[i].custom=pick.value;segs[i].color='custom';renderSegs();render();};cpRow.appendChild(pick);
+    const rst=document.createElement('span');rst.style.cssText='font-size:10px;color:#aaa;cursor:pointer;padding:2px 4px';rst.textContent='reset';rst.onclick=()=>{segs[i].custom=null;segs[i].color='white';renderSegs();render();};cpRow.appendChild(rst);
+    wrap.appendChild(cpRow);w.appendChild(wrap);
+  });
+}
+function setSegC(i,c){segs[i].color=c;segs[i].custom=null;renderSegs();render();}
+function delSeg(i){segs.splice(i,1);renderSegs();render();}
+function addSeg(){segs.push({text:'',color:'white',custom:null});renderSegs();render();}
+
+function renderConds(){
+  const w=document.getElementById('conditions');w.innerHTML='';
+  conds.forEach((cond,i)=>{
+    const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:flex-start;margin-bottom:8px';
+    const icons=COND_ICONS.map(ic=>`<span onclick="setCI(${i},'${ic}')" style="cursor:pointer;padding:2px 5px;border-radius:4px;font-size:12px;background:${cond.icon===ic?'#1a1a1a':'#f0f0f0'};color:${cond.icon===ic?'#fff':'#333'}">${ic}</span>`).join('');
+    row.innerHTML=`<div style="display:flex;flex-direction:column;gap:4px;flex:1"><div style="display:flex;gap:3px;flex-wrap:wrap">${icons}</div><input type="text" value="${cond.text.replace(/"/g,'&quot;')}" style="width:100%;font-size:12px;padding:5px 8px;border-radius:6px;border:0.5px solid rgba(0,0,0,0.15);background:#fff;color:#1a1a1a" placeholder="Podmienka..."></div><button class="del-btn" onclick="delCond(${i})">×</button>`;
+    row.querySelector('input').addEventListener('input',e=>{conds[i].text=e.target.value;render();});
+    w.appendChild(row);
+  });
+}
+function setCI(i,ic){conds[i].icon=ic;renderConds();render();}
+function delCond(i){conds.splice(i,1);renderConds();render();}
+function addCond(){conds.push({icon:'✅',text:''});renderConds();render();}
+
+function setMode(el,m){document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('active'));el.classList.add('active');S.mode=m;document.getElementById('single-mode').style.display=m==='single'?'block':'none';document.getElementById('multi-mode').style.display=m==='multi'?'block':'none';render();}
+function setCols(el,n){document.querySelectorAll('[data-cols]').forEach(x=>x.classList.remove('active'));el.classList.add('active');S.numCols=n;buildColInputs();render();}
+function buildColInputs(){const wrap=document.getElementById('cols-wrap');const ex=[...wrap.querySelectorAll('.col-section')];const names=ex.map(s=>s.querySelector('.col-name').value);const rd=ex.map(s=>[...s.querySelectorAll('.col-row-pair')].map(p=>({l:p.querySelectorAll('input')[0].value,h:p.querySelectorAll('input')[1].value})));wrap.innerHTML='';for(let i=0;i<S.numCols;i++){const sec=document.createElement('div');sec.className='col-section';const sn=names[i]||['Plavecký bazén','Saunový Svet','Vodný Svet'][i]||`Stĺpec ${i+1}`;const sr=rd[i]||[];sec.innerHTML=`<div class="col-label">Stĺpec ${i+1}</div><input class="col-name" type="text" style="width:100%;font-size:13px;margin-bottom:6px" placeholder="Názov" value="${sn}"><div class="col-rows" style="display:flex;flex-direction:column;gap:5px">${[0,1,2,3].map(j=>`<div class="col-row-pair dr"><input type="text" style="font-size:12px;padding:5px 8px;border-radius:6px;border:0.5px solid rgba(0,0,0,0.15)" placeholder="${['Po – Pi','So – Ne','Sviatky',''][j]}" value="${sr[j]?sr[j].l:''}"><input type="text" style="font-size:12px;padding:5px 8px;border-radius:6px;border:0.5px solid rgba(0,0,0,0.15)" placeholder="${['9:00–21:00','8:00–22:00','zatvorené',''][j]}" value="${sr[j]?sr[j].h:''}"></div>`).join('')}</div>`;wrap.appendChild(sec);sec.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>render()));}}
+function getColData(){return[...document.querySelectorAll('.col-section')].map(s=>({name:s.querySelector('.col-name').value.trim()||'Kategória',rows:[...s.querySelectorAll('.col-row-pair')].map(p=>({l:p.querySelectorAll('input')[0].value.trim(),h:p.querySelectorAll('input')[1].value.trim()})).filter(r=>r.l||r.h)}));}
+function getSingleRows(){return[...document.querySelectorAll('.dl')].map((l,i)=>{const lv=l.value.trim(),hv=document.querySelectorAll('.dh')[i].value.trim();return(lv||hv)?{l:lv,h:hv}:null;}).filter(Boolean);}
+
+function applyFmt(){
+  const f=FMT[S.fmt],cv=document.getElementById('cv'),co=document.getElementById('co'),cw=document.getElementById('cw');
+  cv.style.width=f.w+'px';cv.style.height=f.h+'px';cv.style.transform=`scale(${f.sc})`;
+  const dw=Math.round(f.w*f.sc),dh=Math.round(f.h*f.sc);
+  co.style.width=dw+'px';co.style.height=dh+'px';
+  cw.style.width=(dw+32)+'px';cw.style.height=(dh+32)+'px';
+}
+
+function sz(){const s=S.fmt==='ig-story';return{p:s?88:60,T:s?100:76,S:s?40:30,L:s?22:17,sm:s?20:15,lw:s?64:48,lh:s?3:2,g:s?40:24,bh:s?140:100,hdr:s?28:22};}
+
+function getBrand(z,p,ac){return`<div style="position:absolute;top:${p}px;right:${p}px;text-align:right"><div style="color:${ac};font-size:${z.L}px;font-weight:700;letter-spacing:0.28em">AQUARELAX</div></div>`;}
+
+// FOOTER: skryje text "AQUARELAX · DOLNÝ KUBÍN" keď je logo nahraté
+function getFooter(z,p,W){
+  if(S.logoSrc){
+    const barH=Math.max(S.logoSize+p*1.6, z.bh*1.4);
+    return`<div style="position:absolute;bottom:0;left:0;right:0;height:${barH}px;display:flex;align-items:center;justify-content:center;padding-bottom:${p*0.7}px"><div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,0.55) 40%,rgba(0,0,0,0.65) 100%)"></div><img src="${S.logoSrc}" style="position:relative;z-index:1;height:${S.logoSize}px;max-width:${W*0.6}px;object-fit:contain;opacity:${S.logoOpacity/100};filter:drop-shadow(0 2px 16px rgba(0,0,0,0.4))"></div>`;
+  }
+  return`<div style="position:absolute;bottom:${p*0.7}px;left:0;right:0;text-align:center;color:rgba(255,255,255,0.28);font-size:${z.sm}px;letter-spacing:0.2em">AQUARELAX · DOLNÝ KUBÍN</div>`;
+}
+
+// SVG helpers
+function svgW(W,H,c){return`<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${c}</svg>`;}
+function heart(x,y,sc,color,rot){return`<g transform="translate(${x},${y}) rotate(${rot}) scale(${sc})"><path d="M0,10 C0,5 -8,0 -8,-5 C-8,-11 0,-11 0,-5 C0,-11 8,-11 8,-5 C8,0 0,5 0,10Z" fill="${color}"/></g>`;}
+function snowflake(x,y,size,color){const r=size/2;let d=`<g transform="translate(${x},${y})" stroke="${color}" stroke-width="${Math.max(2,r*0.12)}" stroke-linecap="round">`;for(let i=0;i<6;i++){const a=(i*60)*Math.PI/180;d+=`<line x1="0" y1="0" x2="${Math.cos(a)*r}" y2="${Math.sin(a)*r}"/>`;d+=`<line x1="${Math.cos(a)*r*0.5}" y1="${Math.sin(a)*r*0.5}" x2="${Math.cos(a+Math.PI/6)*r*0.32}" y2="${Math.sin(a+Math.PI/6)*r*0.32}"/>`;d+=`<line x1="${Math.cos(a)*r*0.5}" y1="${Math.sin(a)*r*0.5}" x2="${Math.cos(a-Math.PI/6)*r*0.32}" y2="${Math.sin(a-Math.PI/6)*r*0.32}"/>`;}return d+'</g>';}
+function star(x,y,size,color){const pts=[];const r=size/2;const ri=r*0.45;for(let i=0;i<10;i++){const a=(i*36-90)*Math.PI/180;pts.push(`${x+Math.cos(a)*(i%2===0?r:ri)},${y+Math.sin(a)*(i%2===0?r:ri)}`);}return`<polygon points="${pts.join(' ')}" fill="${color}"/>`;}
+function firework(cx,cy,radius,color,numRays,seed){let d='';const dotR=Math.max(3,radius*0.07);for(let i=0;i<numRays;i++){const a=((i/numRays)*360+seed)*Math.PI/180;const r=radius*(0.6+0.4*Math.abs(Math.sin(seed+i*1.7)));const x2=cx+Math.cos(a)*r;const y2=cy+Math.sin(a)*r;d+=`<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>`;d+=`<circle cx="${x2}" cy="${y2}" r="${dotR}" fill="${color}" opacity="0.9"/>`;d+=`<circle cx="${cx+Math.cos(a)*r*0.55}" cy="${cy+Math.sin(a)*r*0.55}" r="${dotR*0.6}" fill="${color}" opacity="0.5"/>`;}return d+`<circle cx="${cx}" cy="${cy}" r="${radius*0.08}" fill="white" opacity="0.95"/>`;}
+function leaf(x,y,size,color,rot){return`<g transform="translate(${x},${y}) rotate(${rot})"><ellipse rx="${size*0.35}" ry="${size*0.55}" fill="${color}"/></g>`;}
+function blossom(x,y,size,color,rot){let d=`<g transform="translate(${x},${y}) rotate(${rot})">`;for(let i=0;i<5;i++){const a=(i/5)*Math.PI*2;const px=Math.cos(a)*size*0.42;const py=Math.sin(a)*size*0.42;d+=`<ellipse cx="${px}" cy="${py}" rx="${size*0.28}" ry="${size*0.42}" fill="${color}" transform="rotate(${(i/5)*360},${px},${py})"/>`;}return d+`<circle cx="0" cy="0" r="${size*0.18}" fill="rgba(255,220,180,0.9)"/></g>`;}
+function sunMini(x,y,size,color){const r=size*0.38;const rl=size*0.28;let d=`<g transform="translate(${x},${y})">`;for(let i=0;i<8;i++){const a=(i/8)*Math.PI*2;d+=`<line x1="${Math.cos(a)*(r+4)}" y1="${Math.sin(a)*(r+4)}" x2="${Math.cos(a)*(r+rl)}" y2="${Math.sin(a)*(r+rl)}" stroke="${color}" stroke-width="${Math.max(2,size*0.08)}" stroke-linecap="round"/>`;}return d+`<circle cx="0" cy="0" r="${r}" fill="${color}"/></g>`;}
+
+const VIBES={
+  valentine:{color:'#6b0a0a',accent:'#ff6b6b',deco(W,H){let s='';[[W*.05,H*.08,2.2],[W*.85,H*.06,1.7],[W*.92,H*.28,1.4],[W*.04,H*.32,2.0],[W*.88,H*.55,1.6],[W*.06,H*.6,1.9],[W*.12,H*.82,1.3],[W*.82,H*.8,2.1],[W*.5,H*.04,1.5],[W*.48,H*.96,1.8]].forEach(([x,y,sc],i)=>s+=heart(x,y,sc,['rgba(231,76,60,0.6)','rgba(192,57,43,0.45)','rgba(255,100,100,0.5)','rgba(180,40,40,0.4)'][i%4],(i*37)%360));[[W*.3,H*.12],[W*.6,H*.15],[W*.75,H*.42],[W*.2,H*.5],[W*.65,H*.7],[W*.35,H*.88]].forEach((p,i)=>s+=heart(p[0],p[1],0.8,'rgba(255,120,120,0.3)',(i*53)%360));return svgW(W,H,s);}},
+  winter:{color:'#0d2137',accent:'#b8e0f7',deco(W,H){let s='';[[W*.08,H*.1,70],[W*.88,H*.08,85],[W*.05,H*.45,60],[W*.9,H*.4,75],[W*.12,H*.78,65],[W*.85,H*.75,80],[W*.45,H*.03,55],[W*.5,H*.97,70]].forEach(([x,y,sz])=>s+=snowflake(x,y,sz,'rgba(184,224,247,0.65)'));[[W*.25,H*.15],[W*.7,H*.22],[W*.18,H*.62],[W*.75,H*.6],[W*.35,H*.9],[W*.6,H*.88]].forEach(([x,y])=>s+=snowflake(x,y,28,'rgba(255,255,255,0.35)'));return svgW(W,H,s);}},
+  christmas:{color:'#0f2a0f',accent:'#ffd700',deco(W,H){let s='';[[W*.1,H*.08,55],[W*.85,H*.06,65],[W*.05,H*.35,45],[W*.9,H*.32,50],[W*.12,H*.7,55],[W*.88,H*.72,60],[W*.45,H*.03,50],[W*.52,H*.97,55]].forEach(([x,y,sz])=>s+=star(x,y,sz,'rgba(255,215,0,0.6)'));[[W*.3,H*.12,30],[W*.65,H*.18,25],[W*.2,H*.55,28],[W*.75,H*.5,30],[W*.35,H*.85,25]].forEach(([x,y,sz])=>s+=star(x,y,sz,'rgba(255,215,0,0.35)'));[[W*.15,H*.25],[W*.8,H*.22],[W*.1,H*.8],[W*.85,H*.82]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="14" fill="rgba(200,30,30,0.55)"/><circle cx="${x+20}" cy="${y-10}" r="10" fill="rgba(200,30,30,0.45)"/>`);return svgW(W,H,s);}},
+  newyear:{color:'#080820',accent:'#ffd700',deco(W,H){let s='';[{cx:W*.2,cy:H*.15,r:160,c:'rgba(255,215,0,0.85)',n:16,sd:0},{cx:W*.82,cy:H*.12,r:140,c:'rgba(255,100,100,0.8)',n:14,sd:20},{cx:W*.5,cy:H*.25,r:120,c:'rgba(180,180,255,0.8)',n:12,sd:10},{cx:W*.1,cy:H*.55,r:100,c:'rgba(100,255,180,0.7)',n:12,sd:30},{cx:W*.88,cy:H*.5,r:110,c:'rgba(255,180,50,0.75)',n:14,sd:5},{cx:W*.35,cy:H*.75,r:90,c:'rgba(255,80,180,0.7)',n:12,sd:15},{cx:W*.72,cy:H*.8,r:100,c:'rgba(80,200,255,0.75)',n:13,sd:25}].forEach(f=>s+=firework(f.cx,f.cy,f.r,f.c,f.n,f.sd));[[W*.4,H*.08],[W*.6,H*.45],[W*.15,H*.88],[W*.8,H*.65]].forEach(([x,y])=>s+=star(x,y,24,'rgba(255,215,0,0.5)'));for(let i=0;i<30;i++){s+=`<circle cx="${W*(0.1+0.8*((i*137)%100/100))}" cy="${H*(0.05+0.9*((i*97)%100/100))}" r="${2+((i*31)%5)}" fill="rgba(255,255,255,0.6)"/>"`;}return svgW(W,H,s);}},
+  summer:{color:'#0d3060',accent:'#ffd54f',deco(W,H){let s='';[[W*.06,H*.07,38],[W*.88,H*.06,32],[W*.04,H*.28,42],[W*.92,H*.25,36],[W*.07,H*.52,34],[W*.91,H*.5,40],[W*.08,H*.76,36],[W*.9,H*.74,38],[W*.4,H*.03,30],[W*.55,H*.03,34],[W*.42,H*.97,32],[W*.55,H*.97,36]].forEach(([x,y,sz],i)=>s+=sunMini(x,y,sz,`rgba(255,213,79,${0.6+i%3*0.07})`));[[W*.25,H*.1,22],[W*.7,H*.14,20],[W*.18,H*.65,24],[W*.78,H*.62,22],[W*.35,H*.9,20],[W*.62,H*.88,22]].forEach(([x,y,sz])=>s+=sunMini(x,y,sz,'rgba(255,220,100,0.38)'));return svgW(W,H,s);}},
+  autumn:{color:'#2a1000',accent:'#e67e22',deco(W,H){let s='';const c=['rgba(230,126,34,0.65)','rgba(192,57,43,0.55)','rgba(211,84,0,0.6)','rgba(243,156,18,0.5)'];[[W*.06,H*.08,55,20],[W*.88,H*.1,65,-30],[W*.04,H*.38,50,45],[W*.92,H*.35,58,-45],[W*.1,H*.7,60,25],[W*.88,H*.68,52,-20],[W*.5,H*.04,48,10],[W*.48,H*.96,55,-15]].forEach(([x,y,sz,rot],i)=>s+=leaf(x,y,sz,c[i%4],rot));[[W*.25,H*.15,35,60],[W*.7,H*.2,40,-50],[W*.2,H*.55,38,30],[W*.75,H*.58,42,-35],[W*.35,H*.85,36,15]].forEach(([x,y,sz,rot],i)=>s+=leaf(x,y,sz,c[(i+2)%4],rot));return svgW(W,H,s);}},
+  spring:{color:'#0d2b0d',accent:'#ff85c2',deco(W,H){let s='';const bc=['rgba(255,133,194,0.7)','rgba(255,182,193,0.65)','rgba(255,105,180,0.6)','rgba(255,160,200,0.7)'];[[W*.04,H*.08,90],[W*.88,H*.06,80],[W*.06,H*.38,75],[W*.9,H*.35,85],[W*.06,H*.7,80],[W*.88,H*.72,75],[W*.45,H*.03,70],[W*.5,H*.97,80]].forEach(([x,y,sz],i)=>s+=blossom(x,y,sz,bc[i%4],(i*37)%360));[[W*.25,H*.12,55],[W*.7,H*.18,50],[W*.18,H*.55,52],[W*.78,H*.52,55],[W*.35,H*.88,50],[W*.65,H*.85,54]].forEach(([x,y,sz],i)=>s+=blossom(x,y,sz,'rgba(255,140,190,0.5)',(i*53+20)%360));return svgW(W,H,s);}},
+};
+
+function applyImgStyle(){
+  const el=document.getElementById('pimg');if(!el)return;
+  const z=S.imgZ/100;
+  const w=z*100;
+  const h=z*100;
+  const maxOffsetX=w-100;
+  const maxOffsetY=h-100;
+  const left=-(maxOffsetX*(S.imgX/100));
+  const top=-(maxOffsetY*(S.imgY/100));
+  el.style.cssText=`position:absolute;width:${w}%;height:${h}%;object-fit:cover;z-index:0;left:${left}%;top:${top}%;`;
+}
+function removeImg(){S.imgSrc=null;const el=document.getElementById('pimg');if(el)el.remove();document.getElementById('iname').textContent='žiadna';document.getElementById('img-remove').style.display='none';document.getElementById('img-controls').style.display='none';S.imgX=50;S.imgY=50;S.imgZ=100;document.getElementById('img-x').value=50;document.getElementById('img-y').value=50;document.getElementById('img-z').value=100;document.getElementById('img-xv').textContent='50%';document.getElementById('img-yv').textContent='50%';document.getElementById('img-zv').textContent='100%';render();}
+function removeLogo(){S.logoSrc=null;document.getElementById('lt').style.display='none';document.getElementById('lp').style.display='block';document.getElementById('lc').style.display='none';render();}
+
+function render(){
+  const f=FMT[S.fmt],z=sz(),p=z.p,W=f.w,s=S.fmt==='ig-story';
+  const ov=document.getElementById('cv-ov');
+  const vibe=VIBES[S.vibe]||VIBES.valentine;
+  if(S.tmpl==='seasonal'){ov.style.background=vibe.color;ov.style.opacity=S.imgSrc?'0.5':'0.82';document.getElementById('cv-bg').style.background=vibe.color;}
+  else{ov.style.background=S.neutral?'#000':S.c1;ov.style.opacity=S.neutral?(S.imgSrc?'0.35':'0.75'):(S.imgSrc?'0.55':'0.75');document.getElementById('cv-bg').style.background=S.neutral?'#000':S.c1;}
+  const ac=S.tmpl==='seasonal'?vibe.accent:accent();
+  const acm=S.tmpl==='seasonal'?vibe.accent:accentM();
+  const brand=getBrand(z,p,ac);
+  const footer=getFooter(z,p,W);
+  const topPad=p+z.L+z.g*2;
+  const botPad=S.logoSrc?Math.max(S.logoSize+p*1.6,z.bh*1.4)+z.g*0.5:p*1.4;
+
+  // Deco layer
+  const dl=document.getElementById('cv-deco');
+  dl.innerHTML=S.tmpl==='seasonal'?(VIBES[S.vibe]?VIBES[S.vibe].deco(W,f.h):''):'';
+
+  const ct=document.getElementById('cv-content');
+
+  if(S.tmpl==='announcement'){
+    const title=gv('ann-title');const sub=gv('ann-sub');
+    ct.innerHTML=brand+`<div style="position:absolute;top:${topPad}px;bottom:${botPad}px;left:${p}px;right:${p}px;display:flex;flex-direction:column;justify-content:center"><div style="color:#fff;font-size:${z.T}px;font-weight:900;line-height:1.05;letter-spacing:0.04em;margin-bottom:${sub?z.g*1.2:0}px">${title}</div>${sub?`<div style="color:rgba(255,255,255,0.7);font-size:${z.S}px;line-height:1.7;font-weight:300;letter-spacing:0.04em">${sub.replace(/\n/g,'<br>')}</div>`:''}</div>`+footer;
+
+  } else if(S.tmpl==='hours'){
+    const title=gv('h-title')||'Otváracie hodiny';const sub=gv('h-sub');
+    const tCol=resolveColor('h-title');const sCol=resolveColor('h-sub');
+    let mid='';
+    if(S.mode==='single'){
+      const rs=getSingleRows();const rowH=s?64:48;
+      const rHTML=rs.length===0?`<div style="color:rgba(255,255,255,0.3);font-style:italic;font-size:${z.S}px">Vyplň hodiny...</div>`:rs.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;height:${rowH}px;border-bottom:1px solid rgba(255,255,255,0.12)"><span style="color:${acm};font-size:${Math.round(z.S*0.85)}px;font-weight:600;letter-spacing:0.06em">${r.l}</span><span style="color:#fff;font-size:${z.S}px;font-weight:300">${r.h}</span></div>`).join('');
+      mid=`<div style="position:absolute;top:${topPad}px;bottom:${botPad}px;left:${p}px;right:${p}px;display:flex;flex-direction:column;justify-content:center"><div style="color:${tCol};font-size:${z.T}px;font-weight:900;line-height:1.0;letter-spacing:0.04em;margin-bottom:${z.g*1.2}px">${title}</div><div style="background:rgba(255,255,255,0.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.18);border-radius:${s?24:16}px;padding:${s?36:22}px ${s?48:28}px"><div style="color:${acm};font-size:${z.hdr}px;font-weight:700;letter-spacing:0.16em;margin-bottom:${s?28:16}px">OTVÁRACIE HODINY</div>${rHTML}</div>${sub?`<div style="color:${sCol};font-size:${z.S}px;margin-top:${z.g*1.4}px;font-weight:300;line-height:1.6">${sub}</div>`:''}</div>`;
+    } else {
+      const cols=getColData();
+      const colsHTML=cols.map(col=>{const rHTML=col.rows.length===0?`<div style="color:rgba(255,255,255,0.25)">—</div>`:col.rows.map(r=>`<div style="padding:${s?12:8}px 0;border-bottom:1px solid rgba(255,255,255,0.1)"><div style="color:${acm};font-size:${Math.round(z.S*0.78)}px;font-weight:600;margin-bottom:4px">${r.l}</div><div style="color:#fff;font-size:${Math.round(z.S*0.9)}px;font-weight:300">${r.h}</div></div>`).join('');return`<div style="flex:1;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:${s?18:12}px;padding:${s?30:18}px ${s?24:16}px"><div style="color:${acm};font-size:${Math.round(z.S*0.82)}px;font-weight:800;letter-spacing:0.08em;margin-bottom:${s?24:14}px;padding-bottom:${s?18:10}px;border-bottom:2px solid ${acm}">${col.name}</div>${rHTML}</div>`;}).join('');
+      mid=`<div style="position:absolute;top:${topPad}px;bottom:${botPad}px;left:${p}px;right:${p}px;display:flex;flex-direction:column;justify-content:center"><div style="color:${tCol};font-size:${z.T}px;font-weight:900;line-height:1.0;letter-spacing:0.04em;margin-bottom:${z.g*1.2}px">${title}</div><div style="display:flex;gap:${s?20:14}px">${colsHTML}</div>${sub?`<div style="color:${sCol};font-size:${z.S}px;margin-top:${z.g*1.4}px;font-weight:300">${sub}</div>`:''}</div>`;
+    }
+    ct.innerHTML=brand+mid+footer;
+
+  } else if(S.tmpl==='promo'){
+    const pl=(gv('promo-label')||'Špeciálna ponuka').toUpperCase();const title=gv('promo-title')||'';const sub=gv('promo-sub');const pb=(gv('promo-btn')||'Rezervovať teraz').toUpperCase();
+    const plCol=resolveColor('promo-label');const tCol=resolveColor('promo-title');const sCol=resolveColor('promo-sub');const btnBg=TC['promo-btn']||(S.neutral?'rgba(255,255,255,0.15)':S.c2);const btnTxt=S.neutral?'#fff':S.c1;const btnB=S.neutral?'1px solid rgba(255,255,255,0.5)':'none';
+    ct.innerHTML=brand+`<div style="position:absolute;top:${topPad}px;bottom:${botPad}px;left:${p}px;right:${p}px;display:flex;flex-direction:column;justify-content:center"><div style="color:${plCol};font-size:${z.hdr}px;font-weight:700;letter-spacing:0.18em;margin-bottom:${z.g*0.6}px">${pl}</div><div style="color:${tCol};font-size:${z.T}px;font-weight:900;line-height:1.05;letter-spacing:0.04em;margin-bottom:${sub?z.g*1.2:z.g*2}px">${title}</div>${sub?`<div style="color:${sCol};font-size:${z.S}px;line-height:1.7;font-weight:300;margin-bottom:${z.g*1.8}px">${sub.replace(/\n/g,'<br>')}</div>`:''}<div style="display:inline-block;padding:${s?26:16}px ${s?52:36}px;background:${btnBg};border:${btnB};border-radius:${s?14:8}px;font-size:${s?z.sm+6:z.sm+4}px;font-weight:800;color:${btnTxt};letter-spacing:0.1em;align-self:flex-start">${pb}</div></div>`+footer;
+
+  } else if(S.tmpl==='holiday'){
+    const title=gv('hol-title')||'';const sub=gv('hol-sub');
+    const tCol=resolveColor('hol-title');const sCol=resolveColor('hol-sub');const decoW=Math.round(z.lw*2.2);
+    ct.innerHTML=brand+`<div style="position:absolute;top:${topPad}px;bottom:${botPad}px;left:${p}px;right:${p}px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center"><div style="color:${tCol};font-size:${z.T}px;font-weight:900;line-height:1.05;letter-spacing:0.04em;margin-bottom:${z.g*1.2}px">${title}</div><div style="width:${decoW}px;height:${z.lh}px;background:${ac};margin-bottom:${z.g*1.4}px"></div>${sub?`<div style="color:${sCol};font-size:${z.S}px;line-height:1.7;font-weight:300;letter-spacing:0.04em">${sub.replace(/\n/g,'<br>')}</div>`:''}</div>`+footer;
+
+  } else if(S.tmpl==='important'){
+    const impTitle=(gv('imp-title')||'OZNAM').toUpperCase();const impTCol=resolveColor('imp-title');
+    const titleSz=s?130:98;const lineSz=s?36:27;const lineGap=s?36:24;
+    const segLines=segs.map(seg=>`<div style="color:${segCol(seg)};font-size:${lineSz}px;font-weight:${seg.color==='white'&&!seg.custom?'400':'800'};line-height:1.45;letter-spacing:0.04em;text-align:center">${seg.text}</div>`).join('');
+    ct.innerHTML=brand+`<div style="position:absolute;top:${topPad}px;bottom:${botPad}px;left:${p}px;right:${p}px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center"><div style="color:${impTCol};font-size:${titleSz}px;font-weight:900;line-height:1.0;letter-spacing:0.08em;margin-bottom:${lineGap*1.4}px">${impTitle}</div><div style="width:100%">${segLines}</div></div>`+footer;
+
+  } else if(S.tmpl==='contest'){
+    const conTitle=(gv('con-title')||'SÚŤAŽ').toUpperCase();const conSub=gv('con-sub');
+    const tCol=resolveColor('con-title');const sCol=resolveColor('con-sub');
+    const titleSz=s?120:90;const subSz=s?52:38;const condSz=s?32:24;const condIconSz=s?44:34;const condGap=s?32:20;
+    const condHTML=conds.filter(c=>c.text).map(c=>{const isNum=['1','2','3','4','5'].includes(c.icon);const badge=isNum?`<div style="width:${condIconSz}px;height:${condIconSz}px;border-radius:50%;background:${ac};display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="color:${S.c1};font-size:${Math.round(condIconSz*0.55)}px;font-weight:900">${c.icon}</span></div>`:`<div style="width:${condIconSz}px;height:${condIconSz}px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:${Math.round(condIconSz*0.55)}px">${c.icon}</div>`;return`<div style="display:flex;align-items:center;gap:${s?20:14}px">${badge}<span style="color:#fff;font-size:${condSz}px;font-weight:400;line-height:1.35;flex:1">${c.text}</span></div>`;}).join('');
+    const condBlock=condHTML?`<div style="background:rgba(255,255,255,0.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.18);border-radius:${s?24:16}px;padding:${s?36:22}px ${s?48:28}px;display:flex;flex-direction:column;gap:${condGap*0.7}px">${condHTML}</div>`:'';
+    ct.innerHTML=brand+`<div style="position:absolute;top:${topPad}px;bottom:${botPad}px;left:${p}px;right:${p}px;display:flex;flex-direction:column;justify-content:center"><div style="color:${tCol};font-size:${titleSz}px;font-weight:900;line-height:1.0;letter-spacing:0.06em;margin-bottom:${conSub?z.g*0.6:z.g*1.4}px">${conTitle}</div>${conSub?`<div style="color:${sCol};font-size:${subSz}px;font-weight:700;line-height:1.2;letter-spacing:0.02em;margin-bottom:${z.g*1.6}px">${conSub}</div>`:''}<div style="width:${z.lw*1.5}px;height:${z.lh}px;background:${ac};margin-bottom:${condBlock?z.g*1.2:0}px"></div>${condBlock}</div>`+footer;
+
+  } else if(S.tmpl==='seasonal'){
+    const seaTitle=gv('sea-title');const seaSub=gv('sea-sub');
+    const tCol=resolveColor('sea-title');const sCol=resolveColor('sea-sub');const decoW=Math.round(z.lw*2.2);
+    ct.innerHTML=brand+`<div style="position:absolute;top:${topPad}px;bottom:${botPad}px;left:${p}px;right:${p}px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">${seaTitle?`<div style="color:${tCol};font-size:${z.T}px;font-weight:900;line-height:1.05;letter-spacing:0.04em;margin-bottom:${z.g*1.2}px;text-shadow:0 2px 20px rgba(0,0,0,0.5)">${seaTitle}</div>`:''}<div style="width:${decoW}px;height:${z.lh}px;background:${vibe.accent};margin-bottom:${z.g*1.4}px"></div>${seaSub?`<div style="color:${sCol};font-size:${z.S}px;line-height:1.7;font-weight:300;letter-spacing:0.04em;text-shadow:0 1px 10px rgba(0,0,0,0.5)">${seaSub.replace(/\n/g,'<br>')}</div>`:''}</div>`+footer;
+
+  } else if(S.tmpl==='empty'){
+    ct.innerHTML=brand+footer;
+  }
+}
+
+async function renderToDataUrl(){
+  const cv=document.getElementById('cv');
+  const fmt=FMT[S.fmt];
+  const co=document.getElementById('co');
+  const savedTransform=cv.style.transform;
+  const savedW=co.style.width;
+  const savedH=co.style.height;
+  // Scale to full resolution
+  cv.style.transform='none';
+  co.style.width=fmt.w+'px';
+  co.style.height=fmt.h+'px';
+  await new Promise(r=>setTimeout(r,400));
+  let dataUrl=null;
+  try{
+    const canvas=await html2canvas(cv,{
+      scale:1,
+      width:fmt.w,
+      height:fmt.h,
+      useCORS:true,
+      allowTaint:true,
+      backgroundColor:'#000000',
+      logging:false,
+      imageTimeout:8000,
+      removeContainer:true
+    });
+    dataUrl=canvas.toDataURL('image/png',1.0);
+  } catch(e){
+    console.warn('html2canvas error:',e);
+  }
+  cv.style.transform=savedTransform;
+  co.style.width=savedW;
+  co.style.height=savedH;
+  return dataUrl;
+}
+
+async function downloadGraphic(fmt='jpeg'){
+  const btn=document.querySelector('.dl-main');
+  btn.textContent='Generujem...';btn.disabled=true;
+  try{
+    const dataUrl=await renderToDataUrl();
+    if(dataUrl){
+      let finalUrl=dataUrl;
+      if(fmt==='jpeg'){
+        const canvas=document.createElement('canvas');
+        const f2=FMT[S.fmt];
+        canvas.width=f2.w;canvas.height=f2.h;
+        const ctx=canvas.getContext('2d');
+        ctx.fillStyle='#000';ctx.fillRect(0,0,f2.w,f2.h);
+        const img=new Image();
+        await new Promise(res=>{img.onload=res;img.src=dataUrl;});
+        ctx.drawImage(img,0,0);
+        finalUrl=canvas.toDataURL('image/jpeg',0.92);
+      }
+      const link=document.createElement('a');
+      link.download='aqua-relax-'+S.fmt+'-'+S.tmpl+'.'+(fmt==='jpeg'?'jpg':'png');
+      link.href=finalUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } else {
+      openPreview();
+    }
+  } catch(e){
+    openPreview();
+  }
+  btn.textContent= fmt==='jpeg'? '⬇ JPEG' : '⬇ PNG';
+  btn.disabled=false;
+}
+
+async function openPreview(){
+  const dataUrl=await renderToDataUrl();
+  if(dataUrl){
+    const win=window.open('','_blank');
+    win.document.write('<html><head><title>Aqua Relax — Grafika</title><style>body{margin:0;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:16px;font-family:sans-serif} img{max-width:95vw;max-height:90vh;border-radius:8px} p{color:#aaa;font-size:13px}</style></head><body>');
+    win.document.write('<img src="'+dataUrl+'" id="img">');
+    win.document.write('<p>Pravý klik na obrázok → <strong style="color:#fff">Uložiť obrázok ako...</strong> → ulož ako PNG</p>');
+    win.document.write('<a href="'+dataUrl+'" download="aqua-relax.png" style="background:#1a9fd4;color:#fff;padding:10px 24px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600">⬇ Stiahnuť</a>');
+    win.document.write('</body></html>');
+    win.document.close();
+  }
+}
+
+function showPanels(t){
+  ['announcement','hours','promo','holiday','important','contest','seasonal'].forEach(id=>{
+    const el=document.getElementById('p-'+id);if(el)el.style.display=t===id?'block':'none';
+  });
+}
+
+document.querySelectorAll('#fmts button').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('#fmts button').forEach(x=>x.classList.remove('active'));b.classList.add('active');S.fmt=b.dataset.f;applyFmt();render();});});
+document.querySelectorAll('#tmpl button').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('#tmpl button').forEach(x=>x.classList.remove('active'));b.classList.add('active');S.tmpl=b.dataset.t;showPanels(S.tmpl);render();});});
+document.querySelectorAll('#vibe-btns .vibe-btn').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('#vibe-btns .vibe-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');S.vibe=b.dataset.v;render();});});
+document.querySelectorAll('.pc-card').forEach(el=>el.addEventListener('click',()=>sP(el)));
+['ann-title','ann-sub','h-title','h-sub','promo-label','promo-title','promo-sub','promo-btn','hol-title','hol-sub','imp-title','con-title','con-sub','sea-title','sea-sub'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>render());});
+document.querySelectorAll('.dl,.dh').forEach(i=>i.addEventListener('input',()=>render()));
+document.getElementById('iu').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  document.getElementById('iname').textContent=f.name;
+  document.getElementById('img-remove').style.display='inline-block';
+  const r=new FileReader();r.onload=ev=>{S.imgSrc=ev.target.result;let el=document.getElementById('pimg');if(!el){el=document.createElement('img');el.id='pimg';el.style.cssText='position:absolute;width:100%;height:100%;object-fit:cover;z-index:0;left:0;top:0;';document.getElementById('cv-bg').after(el);}el.src=S.imgSrc;applyImgStyle();render();};r.readAsDataURL(f);
+  document.getElementById('img-controls').style.display='flex';
+  S.imgX=50;S.imgY=50;S.imgZ=100;
+  document.getElementById('img-x').value=50;document.getElementById('img-y').value=50;document.getElementById('img-z').value=100;
+  document.getElementById('img-xv').textContent='50%';document.getElementById('img-yv').textContent='50%';document.getElementById('img-zv').textContent='100%';
+});
+document.getElementById('lu').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=ev=>{S.logoSrc=ev.target.result;const lt=document.getElementById('lt');lt.src=S.logoSrc;lt.style.display='block';document.getElementById('lp').style.display='none';document.getElementById('lc').style.display='flex';render();};r.readAsDataURL(f);
+});
+document.getElementById('ls').addEventListener('input',e=>{S.logoSize=parseInt(e.target.value);document.getElementById('lsv').textContent=S.logoSize;render();});
+document.getElementById('img-x').addEventListener('input',e=>{S.imgX=parseInt(e.target.value);document.getElementById('img-xv').textContent=S.imgX+'%';applyImgStyle();});
+document.getElementById('img-y').addEventListener('input',e=>{S.imgY=parseInt(e.target.value);document.getElementById('img-yv').textContent=S.imgY+'%';applyImgStyle();});
+document.getElementById('img-z').addEventListener('input',e=>{S.imgZ=parseInt(e.target.value);document.getElementById('img-zv').textContent=S.imgZ+'%';applyImgStyle();});
+document.getElementById('lo').addEventListener('input',e=>{S.logoOpacity=parseInt(e.target.value);document.getElementById('lov').textContent=S.logoOpacity+'%';render();});
+
+// dom-to-image loaded in head
+
+document.getElementById('h-title').value='Otváracie hodiny';
+buildColInputs();renderSegs();renderConds();buildAllCPs();showPanels('announcement');applyFmt();render();
+</script>
+</body>
+</html>
